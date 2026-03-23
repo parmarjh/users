@@ -18,10 +18,23 @@ CORS(app)
 
 # --- CONFIG ---
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+IS_VERCEL = 'VERCEL' in os.environ
+
 PROJECT_DIR = os.path.join(BASE_DIR, "multi_agent_pdf_research")
-PDF_DIR = os.path.join(BASE_DIR, "uploads") # Relative to current root
-DATA_DIR = os.path.join(PROJECT_DIR, "data")
-REPORT_DIR = os.path.join(PROJECT_DIR, "reports")
+
+# Vercel has a read-only filesystem except for /tmp
+if IS_VERCEL:
+    TMP_ROOT = "/tmp"
+    DATA_DIR = os.path.join(TMP_ROOT, "data")
+    REPORT_DIR = os.path.join(TMP_ROOT, "reports")
+    PDF_DIR = os.path.join(TMP_ROOT, "uploads")
+    os.makedirs(DATA_DIR, exist_ok=True)
+    os.makedirs(REPORT_DIR, exist_ok=True)
+    os.makedirs(PDF_DIR, exist_ok=True)
+else:
+    PDF_DIR = os.path.join(BASE_DIR, "uploads") 
+    DATA_DIR = os.path.join(PROJECT_DIR, "data")
+    REPORT_DIR = os.path.join(PROJECT_DIR, "reports")
 
 # Initialize pipeline (global)
 pipeline = MultiAgentPipeline(
