@@ -1,0 +1,21 @@
+__pycache__/
+*.py[cod]
+*$py.class
+.env
+.venv
+env/
+venv/
+ENV/
+env.bak/
+venv.bak/
+.idea/
+.vscode/
+
+# Project-specific
+multi_agent_pdf_research/data/
+multi_agent_pdf_research/reports/
+uploads/
+*.db
+*.faiss
+*.npy
+*.pkl

@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Multi-Agent Knowledge Database Platform — Business Model Research</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=Instrument+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* === RESET & VARIABLES === */
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0a0b0f;--bg2:#12141a;--bg3:#1a1d26;--bg4:#22262f;
+  --text:#e8e6e1;--text2:#9a978f;--text3:#5e5c56;
+  --accent:#c8ff2e;--accent2:#2effb4;--accent3:#ff6b2e;
+  --gold:#d4a853;--border:#2a2d36;
+  --serif:'DM Serif Display',Georgia,serif;
+  --sans:'Instrument Sans',system-ui,sans-serif;
+  --mono:'JetBrains Mono',monospace;
+}
+html{scroll-behavior:smooth;font-size:16px}
+body{background:var(--bg);color:var(--text);font-family:var(--sans);line-height:1.6;overflow-x:hidden}
+::selection{background:var(--accent);color:var(--bg)}
+/* === SCROLLBAR === */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--bg4);border-radius:3px}
+/* === NAV === */
+.nav{position:fixed;top:0;left:0;right:0;z-index:100;padding:1rem 2rem;display:flex;align-items:center;justify-content:space-between;backdrop-filter:blur(20px);background:rgba(10,11,15,.8);border-bottom:1px solid var(--border);transition:transform .3s}
+.nav-brand{font-family:var(--mono);font-size:.75rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent)}
+.nav-links{display:flex;gap:1.5rem}
+.nav-links a{font-size:.75rem;color:var(--text2);text-decoration:none;letter-spacing:.08em;text-transform:uppercase;transition:color .2s}
+.nav-links a:hover{color:var(--accent)}
+/* === SECTIONS === */
+section{padding:6rem 2rem;max-width:1400px;margin:0 auto;position:relative}
+.section-label{font-family:var(--mono);font-size:.65rem;letter-spacing:.25em;text-transform:uppercase;color:var(--accent);margin-bottom:1rem;display:flex;align-items:center;gap:.75rem}
+.section-label::before{content:'';width:2rem;height:1px;background:var(--accent)}
+.section-title{font-family:var(--serif);font-size:clamp(2rem,4vw,3.5rem);line-height:1.15;margin-bottom:1.5rem;color:var(--text)}
+.section-desc{font-size:1.05rem;color:var(--text2);max-width:680px;margin-bottom:3rem}
+/* === HERO === */
+.hero{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding-top:8rem;position:relative}
+.hero::before{content:'';position:absolute;top:0;right:0;width:60%;height:100%;background:radial-gradient(ellipse at 80% 30%,rgba(200,255,46,.04) 0%,transparent 60%);pointer-events:none}
+.hero-overline{font-family:var(--mono);font-size:.7rem;letter-spacing:.3em;text-transform:uppercase;color:var(--accent);margin-bottom:2rem;opacity:0;animation:fadeUp .8s .2s forwards}
+.hero h1{font-family:var(--serif);font-size:clamp(2.8rem,6vw,5.5rem);line-height:1.05;margin-bottom:1.5rem;opacity:0;animation:fadeUp .8s .4s forwards}
+.hero h1 em{font-style:italic;color:var(--accent)}
+.hero-sub{font-size:1.2rem;color:var(--text2);max-width:700px;line-height:1.7;margin-bottom:3rem;opacity:0;animation:fadeUp .8s .6s forwards}
+.hero-stats{display:flex;gap:3rem;flex-wrap:wrap;opacity:0;animation:fadeUp .8s .8s forwards}
+.hero-stat{border-left:2px solid var(--accent);padding-left:1.25rem}
+.hero-stat-value{font-family:var(--serif);font-size:2.5rem;color:var(--text);line-height:1}
+.hero-stat-label{font-size:.75rem;color:var(--text2);text-transform:uppercase;letter-spacing:.1em;margin-top:.35rem}
+.scroll-hint{position:absolute;bottom:3rem;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:.5rem;opacity:0;animation:fadeUp .8s 1.2s forwards}
+.scroll-hint span{font-size:.65rem;letter-spacing:.2em;text-transform:uppercase;color:var(--text3)}
+.scroll-line{width:1px;height:40px;background:linear-gradient(to bottom,var(--accent),transparent);animation:scrollPulse 2s infinite}
+@keyframes scrollPulse{0%,100%{opacity:.3;transform:scaleY(.6)}50%{opacity:1;transform:scaleY(1)}}
+/* === ARCHITECTURE === */
+.arch-grid{display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;margin-bottom:2rem}
+.arch-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem;position:relative;overflow:hidden;transition:all .4s;cursor:default}
+.arch-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.arch-card::after{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--accent),var(--accent2));opacity:0;transition:opacity .4s}
+.arch-card:hover::after{opacity:1}
+.arch-card-icon{font-size:2rem;margin-bottom:1rem}
+.arch-card h3{font-family:var(--serif);font-size:1.4rem;margin-bottom:.5rem}
+.arch-card p{font-size:.9rem;color:var(--text2);line-height:1.6}
+.arch-card-tag{display:inline-block;font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;padding:.25rem .75rem;border-radius:20px;background:rgba(200,255,46,.1);color:var(--accent);margin-top:1rem}
+.arch-shared{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+.shared-module{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1.25rem;text-align:center;transition:all .3s}
+.shared-module:hover{background:var(--bg4);border-color:var(--gold)}
+.shared-module h4{font-family:var(--sans);font-weight:600;font-size:.85rem;margin-bottom:.25rem}
+.shared-module p{font-size:.75rem;color:var(--text3)}
+/* === LICENSING === */
+.license-path{display:flex;align-items:stretch;gap:0;margin-bottom:3rem;position:relative}
+.license-tier{flex:1;background:var(--bg2);border:1px solid var(--border);padding:2.5rem 2rem;position:relative;transition:all .4s}
+.license-tier:first-child{border-radius:12px 0 0 12px}
+.license-tier:last-child{border-radius:0 12px 12px 0}
+.license-tier:hover{background:var(--bg3);z-index:2}
+.license-tier.featured{border-color:var(--accent);background:var(--bg3)}
+.license-tier.featured::before{content:'POPULAR';position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;background:var(--accent);color:var(--bg);padding:.2rem .75rem;border-radius:10px}
+.tier-name{font-family:var(--mono);font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent2);margin-bottom:1rem}
+.tier-title{font-family:var(--serif);font-size:1.6rem;margin-bottom:.75rem}
+.tier-features{list-style:none;margin-top:1.25rem}
+.tier-features li{font-size:.85rem;color:var(--text2);padding:.4rem 0;padding-left:1.25rem;position:relative}
+.tier-features li::before{content:'→';position:absolute;left:0;color:var(--accent)}
+.license-arrow{position:absolute;top:50%;transform:translateY(-50%);right:-14px;z-index:3;width:28px;height:28px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.8rem;color:var(--bg)}
+.upgrade-flow{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem}
+.upgrade-flow h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:1.5rem}
+.flow-steps{display:flex;gap:0;align-items:center}
+.flow-step{flex:1;text-align:center;position:relative;padding:1rem .5rem}
+.flow-step-num{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--bg);font-family:var(--mono);font-size:.75rem;font-weight:700;display:flex;align-items:center;justify-content:center;margin:0 auto .75rem}
+.flow-step p{font-size:.8rem;color:var(--text2);line-height:1.4}
+.flow-step:not(:last-child)::after{content:'';position:absolute;top:16px;left:calc(50% + 20px);width:calc(100% - 40px);height:1px;background:var(--border)}
+/* === AGENTS === */
+.agents-container{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem;margin-bottom:2.5rem}
+.agent-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem;position:relative;overflow:hidden;transition:all .5s}
+.agent-card:hover{transform:translateY(-4px);border-color:var(--accent2)}
+.agent-num{font-family:var(--serif);font-size:5rem;position:absolute;top:-10px;right:10px;color:rgba(200,255,46,.06);line-height:1;pointer-events:none}
+.agent-badge{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.65rem;letter-spacing:.1em;padding:.3rem .75rem;border-radius:20px;border:1px solid var(--accent);color:var(--accent);margin-bottom:1rem}
+.agent-card h3{font-family:var(--serif);font-size:1.3rem;margin-bottom:.75rem}
+.agent-card p{font-size:.88rem;color:var(--text2);line-height:1.6}
+.agent-capabilities{margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.4rem}
+.agent-capabilities span{font-size:.7rem;padding:.25rem .6rem;border-radius:4px;background:var(--bg4);color:var(--text2);border:1px solid var(--border)}
+.usp-banner{background:linear-gradient(135deg,rgba(200,255,46,.08),rgba(46,255,180,.08));border:1px solid rgba(200,255,46,.2);border-radius:12px;padding:2rem 2.5rem;display:flex;align-items:center;gap:2rem}
+.usp-icon{font-size:2.5rem;flex-shrink:0}
+.usp-banner h3{font-family:var(--serif);font-size:1.2rem;margin-bottom:.4rem}
+.usp-banner p{font-size:.9rem;color:var(--text2)}
+/* === RBAC === */
+.rbac-table-wrap{overflow-x:auto;border-radius:12px;border:1px solid var(--border);background:var(--bg2)}
+.rbac-table{width:100%;border-collapse:collapse;min-width:700px}
+.rbac-table thead{background:var(--bg3)}
+.rbac-table th{font-family:var(--mono);font-size:.7rem;letter-spacing:.1em;text-transform:uppercase;color:var(--text2);padding:1rem 1.25rem;text-align:left;border-bottom:1px solid var(--border)}
+.rbac-table td{padding:.85rem 1.25rem;font-size:.88rem;border-bottom:1px solid var(--border);color:var(--text2)}
+.rbac-table tr:last-child td{border-bottom:none}
+.rbac-table tr:hover td{background:rgba(200,255,46,.02)}
+.rbac-table .role-name{font-weight:600;color:var(--text);font-family:var(--sans)}
+.perm-yes{color:var(--accent);font-family:var(--mono);font-weight:700}
+.perm-no{color:var(--text3);font-family:var(--mono)}
+.perm-partial{color:var(--gold);font-family:var(--mono);font-size:.8rem}
+.module-perms{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-top:2rem}
+.module-perm{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem;text-align:center;transition:all .3s}
+.module-perm:hover{border-color:var(--accent2)}
+.module-perm h4{font-size:.85rem;font-weight:600;margin-bottom:.25rem}
+.module-perm p{font-size:.72rem;color:var(--text3)}
+/* === DOC NUM === */
+.docnum-demo{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2.5rem;margin-bottom:2rem;position:relative;overflow:hidden}
+.docnum-demo::before{content:'';position:absolute;top:0;right:0;width:200px;height:200px;background:radial-gradient(circle,rgba(200,255,46,.05),transparent);pointer-events:none}
+.docnum-format{font-family:var(--mono);font-size:2rem;color:var(--accent);margin-bottom:.5rem;letter-spacing:.05em}
+.docnum-format span{color:var(--text3);font-size:1rem}
+.docnum-breakdown{display:flex;gap:2rem;margin-top:1.5rem;flex-wrap:wrap}
+.docnum-part{border-left:2px solid var(--accent2);padding-left:1rem}
+.docnum-part strong{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--accent2);margin-bottom:.2rem}
+.docnum-part span{font-size:.85rem;color:var(--text2)}
+.doc-types{display:grid;grid-template-columns:repeat(5,1fr);gap:1rem;margin-bottom:2rem}
+.doc-type{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:1.25rem;text-align:center;transition:all .3s;cursor:default}
+.doc-type:hover{border-color:var(--accent);background:var(--bg3)}
+.doc-type-prefix{font-family:var(--mono);font-size:1.4rem;font-weight:700;color:var(--accent);margin-bottom:.25rem}
+.doc-type-name{font-size:.8rem;color:var(--text2)}
+.doc-type-example{font-family:var(--mono);font-size:.65rem;color:var(--text3);margin-top:.35rem}
+.hierarchy-tree{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem;font-family:var(--mono);font-size:.85rem;color:var(--text2);line-height:2}
+.hierarchy-tree .hl{color:var(--accent)}
+.hierarchy-tree .hl2{color:var(--accent2)}
+.seq-options{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-top:2rem}
+.seq-opt{background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1.25rem;text-align:center;transition:all .3s}
+.seq-opt:hover{border-color:var(--gold)}
+.seq-opt h4{font-size:.85rem;font-weight:600;margin-bottom:.35rem;color:var(--gold)}
+.seq-opt p{font-size:.75rem;color:var(--text3)}
+/* === MARKETS === */
+.markets-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:1.5rem;margin-bottom:2.5rem}
+.market-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem;display:flex;gap:1.5rem;align-items:flex-start;transition:all .4s}
+.market-card:hover{border-color:var(--accent3);background:var(--bg3)}
+.market-icon{font-size:2.2rem;flex-shrink:0}
+.market-card h3{font-family:var(--serif);font-size:1.15rem;margin-bottom:.4rem}
+.market-card p{font-size:.85rem;color:var(--text2);line-height:1.5}
+.sovereignty-banner{background:linear-gradient(135deg,var(--bg3),var(--bg2));border:2px solid var(--gold);border-radius:12px;padding:2.5rem;text-align:center}
+.sovereignty-banner h3{font-family:var(--serif);font-size:1.6rem;margin-bottom:.75rem;color:var(--gold)}
+.sovereignty-pills{display:flex;justify-content:center;gap:.75rem;flex-wrap:wrap;margin-top:1.25rem}
+.sovereignty-pills span{font-family:var(--mono);font-size:.72rem;letter-spacing:.1em;padding:.4rem 1rem;border-radius:20px;border:1px solid var(--gold);color:var(--gold)}
+/* === TECH === */
+.tech-layers{display:flex;flex-direction:column;gap:1rem}
+.tech-layer{display:flex;gap:1rem;align-items:stretch}
+.tech-label{width:140px;flex-shrink:0;background:var(--bg3);border:1px solid var(--border);border-radius:8px;padding:1rem;display:flex;align-items:center;justify-content:center;font-family:var(--mono);font-size:.7rem;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);text-align:center}
+.tech-items{flex:1;display:flex;gap:.75rem;flex-wrap:wrap}
+.tech-item{background:var(--bg2);border:1px solid var(--border);border-radius:8px;padding:.85rem 1.25rem;font-size:.85rem;color:var(--text2);transition:all .3s;flex:1;min-width:140px}
+.tech-item:hover{border-color:var(--accent2);color:var(--text)}
+.tech-item strong{display:block;font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--text3);margin-bottom:.2rem}
+/* === REVENUE === */
+.pricing-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.25rem}
+.price-card{background:var(--bg2);border:1px solid var(--border);border-radius:12px;padding:2rem;text-align:center;transition:all .4s;position:relative}
+.price-card:hover{transform:translateY(-3px);border-color:var(--accent)}
+.price-card.highlight{border-color:var(--accent);background:linear-gradient(180deg,var(--bg3),var(--bg2))}
+.price-card.highlight::before{content:'BEST VALUE';position:absolute;top:-10px;left:50%;transform:translateX(-50%);font-family:var(--mono);font-size:.6rem;letter-spacing:.15em;background:var(--accent);color:var(--bg);padding:.2rem .75rem;border-radius:10px}
+.price-name{font-family:var(--mono);font-size:.65rem;letter-spacing:.15em;text-transform:uppercase;color:var(--accent2);margin-bottom:.75rem}
+.price-title{font-family:var(--serif);font-size:1.3rem;margin-bottom:1rem}
+.price-desc{font-size:.8rem;color:var(--text2);line-height:1.5}
+.price-features{list-style:none;text-align:left;margin-top:1.25rem}
+.price-features li{font-size:.78rem;color:var(--text2);padding:.35rem 0;padding-left:1rem;position:relative}
+.price-features li::before{content:'◆';position:absolute;left:0;color:var(--accent);font-size:.5rem;top:.55rem}
+/* === FOOTER === */
+.footer{border-top:1px solid var(--border);padding:3rem 2rem;text-align:center}
+.footer p{font-size:.75rem;color:var(--text3);font-family:var(--mono);letter-spacing:.1em}
+/* === ANIMATIONS === */
+@keyframes fadeUp{from{opacity:0;transform:translateY(30px)}to{opacity:1;transform:translateY(0)}}
+.reveal{opacity:0;transform:translateY(40px);transition:opacity .7s,transform .7s}
+.reveal.visible{opacity:1;transform:translateY(0)}
+.reveal-delay-1{transition-delay:.1s}
+.reveal-delay-2{transition-delay:.2s}
+.reveal-delay-3{transition-delay:.3s}
+.reveal-delay-4{transition-delay:.4s}
+/* === GRAIN OVERLAY === */
+body::after{content:'';position:fixed;top:0;left:0;width:100%;height:100%;pointer-events:none;z-index:9999;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E")}
+/* === RESPONSIVE === */
+@media(max-width:900px){
+  .arch-grid,.agents-container,.pricing-grid{grid-template-columns:1fr}
+  .arch-shared,.module-perms,.doc-types,.seq-options,.markets-grid{grid-template-columns:1fr 1fr}
+  .license-path{flex-direction:column}
+  .license-tier:first-child,.license-tier:last-child{border-radius:12px}
+  .license-arrow{display:none}
+  .flow-steps{flex-direction:column}
+  .flow-step:not(:last-child)::after{display:none}
+  .tech-layer{flex-direction:column}
+  .tech-label{width:100%}
+  .nav-links{display:none}
+}
+@media(max-width:600px){
+  .arch-shared,.module-perms,.doc-types,.seq-options,.markets-grid{grid-template-columns:1fr}
+  .hero-stats{flex-direction:column;gap:1.5rem}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="nav-brand">MAKDB Platform</div>
+  <div class="nav-links">
+    <a href="#architecture">Architecture</a>
+    <a href="#licensing">Licensing</a>
+    <a href="#agents">Agents</a>
+    <a href="#rbac">Access</a>
+    <a href="#docnum">Doc IDs</a>
+    <a href="#markets">Markets</a>
+    <a href="#tech">Tech</a>
+    <a href="#revenue">Revenue</a>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-overline">Research & Analysis Report — 2026</div>
+  <h1>Multi-Agent Knowledge<br>Database <em>Platform</em></h1>
+  <p class="hero-sub">A modular, open-source platform for intelligent document management and knowledge extraction. Built for data sovereignty — runs entirely local, offline, and without cloud dependency. This report analyzes the business model, plugin architecture, and market positioning.</p>
+  <div class="hero-stats">
+    <div class="hero-stat">
+      <div class="hero-stat-value">2</div>
+      <div class="hero-stat-label">Core Plugins</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">3</div>
+      <div class="hero-stat-label">AI Agents</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">N×N</div>
+      <div class="hero-stat-label">Matrix Scaling</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-stat-value">100%</div>
+      <div class="hero-stat-label">Local & Offline</div>
+    </div>
+  </div>
+  <div class="scroll-hint">
+    <span>Scroll to explore</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ARCHITECTURE -->
+<section id="architecture">
+  <div class="section-label reveal">01 — Platform Architecture</div>
+  <h2 class="section-title reveal">Modular Plugin<br>Ecosystem</h2>
+  <p class="section-desc reveal">The platform is built on two independent yet interoperable plugins, connected through shared infrastructure for licensing, permissions, and a unified dashboard.</p>
+
+  <div class="arch-grid">
+    <div class="arch-card reveal">
+      <div class="arch-card-icon">⬡</div>
+      <h3>Plugin 1 — Document ID Generator</h3>
+      <p>Universal document numbering system for contracts, invoices, offers, and production orders. Supports configurable prefixes, sequential allocation, and hierarchical document linking across projects.</p>
+      <div class="arch-card-tag">Invoices · Contracts · Offers · Projects</div>
+    </div>
+    <div class="arch-card reveal reveal-delay-1">
+      <div class="arch-card-icon">◈</div>
+      <h3>Plugin 2 — Knowledge Database</h3>
+      <p>AI-powered knowledge management with three specialized agents for keyword extraction, content retrieval, and cross-database analysis. Stores all file types with semantic search via vector database.</p>
+      <div class="arch-card-tag">3 AI Agents · Vector DB · Semantic Search</div>
+    </div>
+    <div class="arch-shared reveal reveal-delay-2">
+      <div class="shared-module">
+        <h4>Licensing Engine</h4>
+        <p>Single → Team → N×N</p>
+      </div>
+      <div class="shared-module">
+        <h4>Permission System</h4>
+        <p>Role-based, module-level</p>
+      </div>
+      <div class="shared-module">
+        <h4>Unified Dashboard</h4>
+        <p>Filtered by role & access</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LICENSING -->
+<section id="licensing">
+  <div class="section-label reveal">02 — Licensing & Scaling</div>
+  <h2 class="section-title reveal">From Solo to<br>Enterprise Scale</h2>
+  <p class="section-desc reveal">A clear upgrade path from individual users to team deployments to full N×N matrix configurations. Each tier unlocks progressively more collaboration and management capabilities.</p>
+
+  <div class="license-path reveal">
+    <div class="license-tier" style="position:relative">
+      <div class="tier-name">Tier 1</div>
+      <div class="tier-title">Single User</div>
+      <ul class="tier-features">
+        <li>Personal document numbering</li>
+        <li>Own knowledge database</li>
+        <li>Full access to own projects</li>
+        <li>Autonomous receipt generation</li>
+        <li>Local LLM selection</li>
+      </ul>
+      <div class="license-arrow">→</div>
+    </div>
+    <div class="license-tier featured" style="position:relative">
+      <div class="tier-name">Tier 2</div>
+      <div class="tier-title">Team License</div>
+      <ul class="tier-features">
+        <li>2–50 members per license</li>
+        <li>Admin, Project Manager, Member roles</li>
+        <li>Shared knowledge database</li>
+        <li>Module-level permissions</li>
+        <li>Upgrade from single-user seamless</li>
+        <li>Version-controlled change logs</li>
+      </ul>
+      <div class="license-arrow">→</div>
+    </div>
+    <div class="license-tier">
+      <div class="tier-name">Tier 3</div>
+      <div class="tier-title">N×N Matrix</div>
+      <ul class="tier-features">
+        <li>Multiple teams, cross-project</li>
+        <li>Plugin 1 + Plugin 2 combined</li>
+        <li>Inter-team document sharing</li>
+        <li>Enterprise-grade audit trails</li>
+        <li>Unlimited scaling potential</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="upgrade-flow reveal">
+    <h3>Upgrade Workflow: Single → Team</h3>
+    <div class="flow-steps">
+      <div class="flow-step">
+        <div class="flow-step-num">1</div>
+        <p>User purchases team license upgrade</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">2</div>
+        <p>System generates Team ID, sets original user as Admin</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">3</div>
+        <p>Existing data migrated to team database</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">4</div>
+        <p>Roles & permissions initialized for new members</p>
+      </div>
+      <div class="flow-step">
+        <div class="flow-step-num">5</div>
+        <p>User notified, team fully operational</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AGENTS -->
+<section id="agents">
+  <div class="section-label reveal">03 — Multi-Agent System</div>
+  <h2 class="section-title reveal">Three Agents,<br>Zero Knowledge Loss</h2>
+  <p class="section-desc reveal">The knowledge database is powered by three specialized AI agents, each handling a distinct phase of the knowledge pipeline — from extraction to analysis.</p>
+
+  <div class="agents-container">
+    <div class="agent-card reveal">
+      <div class="agent-num">01</div>
+      <div class="agent-badge">● Agent 1</div>
+      <h3>Keyword Extraction & Tag Management</h3>
+      <p>Searches files for keywords and tags, stores them structured in tables within the database. Manual additions possible at any time.</p>
+      <div class="agent-capabilities">
+        <span>File scanning</span>
+        <span>Tag tables</span>
+        <span>Auto-indexing</span>
+        <span>Manual override</span>
+      </div>
+    </div>
+    <div class="agent-card reveal reveal-delay-1">
+      <div class="agent-num">02</div>
+      <div class="agent-badge">● Agent 2</div>
+      <h3>Code & Concept Extraction</h3>
+      <p>Recognizes code, concepts, and document content. Extracts them verbatim into structured files — clean, transparent, and without information loss.</p>
+      <div class="agent-capabilities">
+        <span>1:1 extraction</span>
+        <span>Code blocks</span>
+        <span>Concepts</span>
+        <span>Architecture docs</span>
+      </div>
+    </div>
+    <div class="agent-card reveal reveal-delay-2">
+      <div class="agent-num">03</div>
+      <div class="agent-badge">● Agent 3</div>
+      <h3>Analysis & Summarization</h3>
+      <p>Evaluates processed files and creates presentations or summaries. Recognizes complex connections across the entire database that were not previously apparent.</p>
+      <div class="agent-capabilities">
+        <span>Cross-DB analysis</span>
+        <span>Summaries</span>
+        <span>Presentations</span>
+        <span>Pattern detection</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="usp-banner reveal">
+    <div class="usp-icon">◉</div>
+    <div>
+      <h3>Unique Selling Proposition: Full Database Processing</h3>
+      <p>Unlike tools such as NotebookLM that only analyze a few files with generic and often contradictory results, this system processes across the <strong>entire database</strong> — across all metadata, all folders. No knowledge is lost, even with large or contradictory datasets. Everything remains consistent, correct, and usable.</p>
+    </div>
+  </div>
+</section>
+
+<!-- RBAC -->
+<section id="rbac">
+  <div class="section-label reveal">04 — Access Control</div>
+  <h2 class="section-title reveal">Role-Based<br>Authorization Matrix</h2>
+  <p class="section-desc reveal">A hierarchical permission system ensures that every user sees only what they're authorized to access. Rights are enforced at the object level — per project, per document, per module.</p>
+
+  <div class="rbac-table-wrap reveal">
+    <table class="rbac-table">
+      <thead>
+        <tr>
+          <th>Role</th>
+          <th>Within Project</th>
+          <th>Outside Project</th>
+          <th>Generate Doc IDs</th>
+          <th>Manage Team</th>
+          <th>Set Permissions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td class="role-name">Admin</td>
+          <td><span class="perm-yes">Full access</span></td>
+          <td><span class="perm-yes">Full access</span></td>
+          <td><span class="perm-yes">✓</span></td>
+          <td><span class="perm-yes">✓</span></td>
+          <td><span class="perm-yes">✓ Global</span></td>
+        </tr>
+        <tr>
+          <td class="role-name">Project Manager</td>
+          <td><span class="perm-yes">Full access</span></td>
+          <td><span class="perm-no">None</span></td>
+          <td><span class="perm-yes">✓</span></td>
+          <td><span class="perm-no">✗</span></td>
+          <td><span class="perm-partial">Own project only</span></td>
+        </tr>
+        <tr>
+          <td class="role-name">Team Member</td>
+          <td><span class="perm-partial">Configurable</span></td>
+          <td><span class="perm-no">None</span></td>
+          <td><span class="perm-partial">If permitted</span></td>
+          <td><span class="perm-no">✗</span></td>
+          <td><span class="perm-no">✗</span></td>
+        </tr>
+        <tr>
+          <td class="role-name">Single User</td>
+          <td><span class="perm-yes">Full (own)</span></td>
+          <td><span class="perm-no">N/A</span></td>
+          <td><span class="perm-yes">✓</span></td>
+          <td><span class="perm-no">N/A</span></td>
+          <td><span class="perm-no">N/A</span></td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="module-perms reveal">
+    <div class="module-perm"><h4>Contracts</h4><p>Create, edit, approve contracts</p></div>
+    <div class="module-perm"><h4>Production</h4><p>Production orders & tracking</p></div>
+    <div class="module-perm"><h4>Documents</h4><p>Upload, search, manage files</p></div>
+    <div class="module-perm"><h4>Reporting</h4><p>Dashboard views & exports</p></div>
+  </div>
+</section>
+
+<!-- DOC NUM -->
+<section id="docnum">
+  <div class="section-label reveal">05 — Document Number Generator</div>
+  <h2 class="section-title reveal">Universal Numbering<br>System</h2>
+  <p class="section-desc reveal">Every document receives a unique, auto-generated identifier following a configurable format. No manual entry — the user only decides whether a number is generated, never its value.</p>
+
+  <div class="docnum-demo reveal">
+    <div class="docnum-format">RE-2026-000124</div>
+    <div style="font-size:.85rem;color:var(--text2);margin-bottom:1rem">Example: Invoice number, auto-generated</div>
+    <div class="docnum-breakdown">
+      <div class="docnum-part"><strong>Prefix</strong><span>Document type identifier (RE, AN, VT, PR, DOC)</span></div>
+      <div class="docnum-part"><strong>Year</strong><span>4-digit year, auto-detected</span></div>
+      <div class="docnum-part"><strong>Number</strong><span>6-digit sequential, zero-padded</span></div>
+    </div>
+  </div>
+
+  <div class="doc-types reveal">
+    <div class="doc-type"><div class="doc-type-prefix">RE</div><div class="doc-type-name">Invoice</div><div class="doc-type-example">RE-2026-000124</div></div>
+    <div class="doc-type"><div class="doc-type-prefix">AN</div><div class="doc-type-name">Offer</div><div class="doc-type-example">AN-2026-000077</div></div>
+    <div class="doc-type"><div class="doc-type-prefix">VT</div><div class="doc-type-name">Contract</div><div class="doc-type-example">VT-2026-000015</div></div>
+    <div class="doc-type"><div class="doc-type-prefix">PR</div><div class="doc-type-name">Project</div><div class="doc-type-example">PR-2026-000048</div></div>
+    <div class="doc-type"><div class="doc-type-prefix">DOC</div><div class="doc-type-name">Document</div><div class="doc-type-example">DOC-2026-000912</div></div>
+  </div>
+
+  <div class="hierarchy-tree reveal">
+    <strong style="color:var(--text);display:block;margin-bottom:.75rem">Hierarchical Document Linking</strong>
+    <span class="hl">PR-2026-0012</span> &nbsp;← Project<br>
+    &nbsp;&nbsp;├── <span class="hl2">AN-2026-0122</span> &nbsp;← Offer<br>
+    &nbsp;&nbsp;├── <span class="hl2">VT-2026-0003</span> &nbsp;← Contract<br>
+    &nbsp;&nbsp;└── <span class="hl2">RE-2026-0055</span> &nbsp;← Invoice<br>
+    <div style="font-size:.75rem;color:var(--text3);margin-top:.75rem">Enables full traceability for revision, accounting, and audit compliance.</div>
+  </div>
+
+  <div class="seq-options reveal">
+    <div class="seq-opt"><h4>Per Month</h4><p>Resets to 000001 each month</p></div>
+    <div class="seq-opt"><h4>Per Year</h4><p>Resets to 000001 each year</p></div>
+    <div class="seq-opt"><h4>Continuous</h4><p>No reset, runs indefinitely</p></div>
+  </div>
+</section>
+
+<!-- MARKETS -->
+<section id="markets">
+  <div class="section-label reveal">06 — Target Markets</div>
+  <h2 class="section-title reveal">Who This<br>Platform Serves</h2>
+  <p class="section-desc reveal">The platform is designed for organizations and individuals who need reliable document management and knowledge extraction without surrendering data to the cloud.</p>
+
+  <div class="markets-grid">
+    <div class="market-card reveal">
+      <div class="market-icon">△</div>
+      <div><h3>Freelancers & Self-Employed</h3><p>Solo professionals who need structured invoicing, contract management, and a personal knowledge base to organize project documentation efficiently.</p></div>
+    </div>
+    <div class="market-card reveal reveal-delay-1">
+      <div class="market-icon">⬡</div>
+      <div><h3>Small Teams & Cooperatives</h3><p>Collaborative groups that need shared document numbering, role-based access, and team-wide knowledge management without enterprise pricing.</p></div>
+    </div>
+    <div class="market-card reveal reveal-delay-2">
+      <div class="market-icon">◇</div>
+      <div><h3>Government Authorities</h3><p>Public sector organizations requiring strict data sovereignty, offline operation, and auditable document trails with no cloud dependencies.</p></div>
+    </div>
+    <div class="market-card reveal reveal-delay-3">
+      <div class="market-icon">□</div>
+      <div><h3>Data-Sovereign Enterprises</h3><p>Companies in regulated industries where data must remain on-premises. Full local deployment with Docker, no external API calls required.</p></div>
+    </div>
+  </div>
+
+  <div class="sovereignty-banner reveal">
+    <h3>Built for Data Sovereignty</h3>
+    <p style="color:var(--text2);max-width:600px;margin:0 auto">Your knowledge, your control. The entire platform runs on your own infrastructure with zero external dependencies.</p>
+    <div class="sovereignty-pills">
+      <span>100% Local</span>
+      <span>Open Source</span>
+      <span>Offline-Capable</span>
+      <span>No Cloud Required</span>
+      <span>You Own Everything</span>
+    </div>
+  </div>
+</section>
+
+<!-- TECH -->
+<section id="tech">
+  <div class="section-label reveal">07 — Technology Stack</div>
+  <h2 class="section-title reveal">Open Source,<br>Production Ready</h2>
+  <p class="section-desc reveal">Every component is open source and designed for local deployment. No vendor lock-in, no SaaS dependency.</p>
+
+  <div class="tech-layers reveal">
+    <div class="tech-layer">
+      <div class="tech-label">Backend</div>
+      <div class="tech-items">
+        <div class="tech-item"><strong>Language</strong>Python</div>
+        <div class="tech-item"><strong>ORM</strong>SQLAlchemy</div>
+        <div class="tech-item"><strong>Framework</strong>Flask</div>
+      </div>
+    </div>
+    <div class="tech-layer">
+      <div class="tech-label">Database</div>
+      <div class="tech-items">
+        <div class="tech-item"><strong>Relational</strong>SQLite / PostgreSQL</div>
+        <div class="tech-item"><strong>Vector DB</strong>FAISS / Weaviate</div>
+      </div>
+    </div>
+    <div class="tech-layer">
+      <div class="tech-label">AI / ML</div>
+      <div class="tech-items">
+        <div class="tech-item"><strong>Local LLMs</strong>LLaMA · MPT · Falcon</div>
+        <div class="tech-item"><strong>Embeddings</strong>sentence-transformers</div>
+        <div class="tech-item"><strong>NLP</strong>spaCy · NLTK · tree-sitter</div>
+      </div>
+    </div>
+    <div class="tech-layer">
+      <div class="tech-label">Frontend</div>
+      <div class="tech-items">
+        <div class="tech-item"><strong>Dashboard</strong>Streamlit / React</div>
+        <div class="tech-item"><strong>Templates</strong>HTML / JS</div>
+      </div>
+    </div>
+    <div class="tech-layer">
+      <div class="tech-label">Infra</div>
+      <div class="tech-items">
+        <div class="tech-item"><strong>Container</strong>Docker</div>
+        <div class="tech-item"><strong>Deploy</strong>Local / On-premise</div>
+        <div class="tech-item"><strong>Parsing</strong>pdfplumber · python-docx · openpyxl</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVENUE -->
+<section id="revenue">
+  <div class="section-label reveal">08 — Revenue Model</div>
+  <h2 class="section-title reveal">Pricing Architecture</h2>
+  <p class="section-desc reveal">A tiered pricing model that scales with user needs — from individual plugins to full enterprise bundles.</p>
+
+  <div class="pricing-grid reveal">
+    <div class="price-card">
+      <div class="price-name">Plugin 1</div>
+      <div class="price-title">Document ID</div>
+      <div class="price-desc">Universal numbering for all document types</div>
+      <ul class="price-features">
+        <li>Single user license</li>
+        <li>All document types</li>
+        <li>Sequential numbering</li>
+        <li>Cancellation support</li>
+        <li>Team upgrade available</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Plugin 2</div>
+      <div class="price-title">Knowledge DB</div>
+      <div class="price-desc">AI-powered knowledge management</div>
+      <ul class="price-features">
+        <li>Single user license</li>
+        <li>3 AI agents included</li>
+        <li>Vector database search</li>
+        <li>Multi-LLM selection</li>
+        <li>Team upgrade available</li>
+      </ul>
+    </div>
+    <div class="price-card highlight">
+      <div class="price-name">Bundle</div>
+      <div class="price-title">Plugin 1 + 2</div>
+      <div class="price-desc">Complete platform for teams</div>
+      <ul class="price-features">
+        <li>Both plugins combined</li>
+        <li>Team license included</li>
+        <li>Unified dashboard</li>
+        <li>Cross-module permissions</li>
+        <li>Shared document linking</li>
+      </ul>
+    </div>
+    <div class="price-card">
+      <div class="price-name">Enterprise</div>
+      <div class="price-title">N×N Matrix</div>
+      <div class="price-desc">Multi-team, cross-organization</div>
+      <ul class="price-features">
+        <li>Unlimited teams</li>
+        <li>Cross-team collaboration</li>
+        <li>Inter-project document sharing</li>
+        <li>Enterprise audit trails</li>
+        <li>Custom module configuration</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<div class="footer">
+  <p>Multi-Agent Knowledge Database Platform — Business & Platform Model Research — 2026</p>
+</div>
+
+<script>
+// Scroll reveal
+const reveals = document.querySelectorAll('.reveal');
+const observer = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('visible');
+    }
+  });
+}, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+reveals.forEach(el => observer.observe(el));
+
+// Nav hide on scroll down
+let lastScroll = 0;
+const nav = document.querySelector('.nav');
+window.addEventListener('scroll', () => {
+  const curr = window.scrollY;
+  if (curr > lastScroll && curr > 100) {
+    nav.style.transform = 'translateY(-100%)';
+  } else {
+    nav.style.transform = 'translateY(0)';
+  }
+  lastScroll = curr;
+});
+
+// Interactive doc type hover effect
+document.querySelectorAll('.doc-type').forEach(el => {
+  el.addEventListener('mouseenter', () => {
+    const prefix = el.querySelector('.doc-type-prefix').textContent;
+    const demo = document.querySelector('.docnum-format');
+    if (demo) {
+      const examples = { RE:'RE-2026-000124', AN:'AN-2026-000077', VT:'VT-2026-000015', PR:'PR-2026-000048', DOC:'DOC-2026-000912' };
+      demo.textContent = examples[prefix] || demo.textContent;
+    }
+  });
+});
+
+// Smooth nav links
+document.querySelectorAll('.nav-links a').forEach(a => {
+  a.addEventListener('click', e => {
+    e.preventDefault();
+    const target = document.querySelector(a.getAttribute('href'));
+    if (target) target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+});
+</script>
+</body>
+</html>

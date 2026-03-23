@@ -1,0 +1,21 @@
+# Multi-Agent PDF Research System v2.0
+# Core
+PyMuPDF>=1.24.0
+sentence-transformers>=3.0.0
+faiss-cpu>=1.7.0
+sqlalchemy>=2.0.0
+pdfplumber>=0.11.0
+
+# LLM Support
+langchain>=0.2.0
+langchain-core>=0.2.0
+python-dotenv>=1.0.0
+
+# UI
+rich>=13.0.0
+tabulate>=0.9.0
+flask>=3.0.0
+flask-cors>=4.0.0
+
+# For CPU-only PyTorch (saves disk space)
+# pip install torch --index-url https://download.pytorch.org/whl/cpu
